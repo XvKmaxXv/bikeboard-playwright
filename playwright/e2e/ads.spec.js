@@ -70,7 +70,7 @@ test.describe("Cadastro de Anúncio", () => {
     await actions.submitAdForm()
 
     await expect(
-      page.locator("text=WhatsApp deve ter 10 ou 114 dígitos")
+      page.locator("text=WhatsApp deve ter 10 ou 11 dígitos")
     ).toBeVisible()
   })
 
