@@ -1,9 +1,9 @@
 name: E2e Multi-Browser Testes
 on:
   push:
-    branches: [ main, master ]
+    branches: [ multi-browser ]
   pull_request:
-    branches: [ main, master ]
+    branches: [ multi-browser ]
 jobs:
   #Testes no Chrome
   tests-chromium:
