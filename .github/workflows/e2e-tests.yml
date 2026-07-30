@@ -24,7 +24,7 @@ jobs:
       run: npx playwright install --with-deps chromium
 
     - name: Run E2E tests
-      run: npx playwright test
+      run: npx playwright test --project=chromium
     - uses: actions/upload-artifact@v5
       if: ${{ !cancelled() }}
       with:
