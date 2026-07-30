@@ -1,0 +1,77 @@
+name: E2e Multi-Browser Testes
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+jobs:
+  #Testes no Chrome
+  tests-chromium:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check Code
+      uses: actions/checkout@v6
+    - name: Node Setup
+      uses: actions/setup-node@v6
+      with:
+        node-version: 22
+    
+    - name: Install dependencies
+      run: npm install
+    - name: Install Playwright Browsers
+      run: npx playwright install --with-deps chromium
+    - name: Run E2E tests
+      run: npx playwright test --project=chromium
+    - uses: actions/upload-artifact@v5
+      if: ${{ !cancelled() }}
+      with:
+        name: playwright-report-chrome
+        path: playwright-report/
+        retention-days: 30
+  #Testes no Firefox
+  tests-firefox:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check Code
+      uses: actions/checkout@v6
+    - name: Node Setup
+      uses: actions/setup-node@v6
+      with:
+        node-version: 22 
+    - name: Install dependencies
+      run: npm install
+    - name: Install Playwright Browsers
+      run: npx playwright install --with-deps firefox
+    - name: Run E2E tests
+      run: npx playwright test --project=firefox
+    - uses: actions/upload-artifact@v5
+      if: ${{ !cancelled() }}
+      with:
+        name: playwright-report-firefox
+        path: playwright-report/
+        retention-days: 30
+  #Testes no WebKit Safari
+  tests-webKit:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check Code
+      uses: actions/checkout@v6
+    - name: Node Setup
+      uses: actions/setup-node@v6
+      with:
+        node-version: 22
+    - name: Install dependencies
+      run: npm install
+    - name: Install Playwright Browsers
+      run: npx playwright install --with-deps webkit
+    - name: Run E2E tests
+      run: npx playwright test --project=webkit
+    - uses: actions/upload-artifact@v5
+      if: ${{ !cancelled() }}
+      with:
+        name: playwright-report-webkit
+        path: playwright-report/
+        retention-days: 30
