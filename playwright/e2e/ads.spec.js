@@ -36,6 +36,7 @@ test.describe('Cadastro de Anúncio', () => {
         'Marca é obrigatória',
         'Modelo é obrigatório',
         'Preço mínimo é R$ 100',
+        'Ano é obrigatório',
         'Nome é obrigatório',
         'WhatsApp inválido (formato: 11999999999)'
       ]
