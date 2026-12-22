@@ -1,19 +1,19 @@
 {
-  "name": "bike-board-web",
+  "name": "bikeboard-playwright",
   "version": "1.0.0",
   "description": "Plataforma de Classificados para Compra e Venda de Bicicletas",
   "main": "index.js",
   "scripts": {
     "start": "serve -s src",
-    "test": "BASE_URL=http://localhost:3000 npx playwright test --project=chromium",
-    "test:win": "set BASE_URL=http://localhost:3000 && npx playwright test --project=chromium"
+    "test": "playwright test",
+    "report": "playwright show-report"
   },
   "keywords": [
     "playwright",
     "reactjs",
     "bike"
   ],
-  "author": "Fernando Papito",
+  "author": "Matheus Peyerl",
   "license": "MIT",
   "dependencies": {
     "serve": "^14.2.5"
