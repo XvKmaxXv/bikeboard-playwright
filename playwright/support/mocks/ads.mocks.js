@@ -3,14 +3,14 @@ const ENABLE_MOCKS = true
 export const setupAdCreationMock = async (page, bikeData) => {
   if (!ENABLE_MOCKS) return
 
-  await page.route("**/anuncios", async route => {
-    if (route.request().method() === "POST") {
+  await page.route('**/anuncios', async route => {
+    if (route.request().method() === 'POST') {
       await route.fulfill({
         status: 201,
-        contentType: "application/json",
+        contentType: 'application/json',
         body: JSON.stringify({
           sucesso: true,
-          mensagem: "Anúncio criado com sucesso!",
+          mensagem: 'Anúncio criado com sucesso!',
           anuncio: {
             id: 1,
             titulo: bikeData.title,
@@ -21,7 +21,7 @@ export const setupAdCreationMock = async (page, bikeData) => {
             anoFabricacao: bikeData.year,
             nomeVendedor: bikeData.sellerName,
             whatsapp: bikeData.whatsapp,
-            status: "em analise",
+            status: 'em analise',
             criadoEm: new Date().toISOString(),
             atualizadoEm: new Date().toISOString()
           }
@@ -36,22 +36,22 @@ export const setupAdCreationMock = async (page, bikeData) => {
 export const setupValidationErrorMock = async page => {
   if (!ENABLE_MOCKS) return
 
-  await page.route("**/anuncios", async route => {
-    if (route.request().method() === "POST") {
+  await page.route('**/anuncios', async route => {
+    if (route.request().method() === 'POST') {
       await route.fulfill({
         status: 400,
-        contentType: "application/json",
+        contentType: 'application/json',
         body: JSON.stringify({
           sucesso: false,
-          erro: "Dados inválidos",
+          erro: 'Dados inválidos',
           detalhes: {
-            titulo: "Título deve ter pelo menos 10 caracteres",
-            descricao: "Descrição deve ter pelo menos 30 caracteres",
-            marca: "Marca é obrigatória",
-            modelo: "Modelo é obrigatório",
-            preco: "Preço mínimo é R$ 100",
-            nomeVendedor: "Nome é obrigatório",
-            whatsapp: "WhatsApp inválido (formato: 11999999999)"
+            titulo: 'Título deve ter pelo menos 10 caracteres',
+            descricao: 'Descrição deve ter pelo menos 30 caracteres',
+            marca: 'Marca é obrigatória',
+            modelo: 'Modelo é obrigatório',
+            preco: 'Preço mínimo é R$ 100',
+            nomeVendedor: 'Nome é obrigatório',
+            whatsapp: 'WhatsApp inválido (formato: 11999999999)'
           }
         })
       })
@@ -64,14 +64,14 @@ export const setupValidationErrorMock = async page => {
 export const setupWhatsAppInvalidFormatMock = async page => {
   if (!ENABLE_MOCKS) return
 
-  await page.route("**/anuncios", async route => {
-    if (route.request().method() === "POST") {
+  await page.route('**/anuncios', async route => {
+    if (route.request().method() === 'POST') {
       await route.fulfill({
         status: 400,
-        contentType: "application/json",
+        contentType: 'application/json',
         body: JSON.stringify({
           sucesso: false,
-          erro: "WhatsApp inválido (formato: 11999999999)"
+          erro: 'WhatsApp inválido (formato: 11999999999)'
         })
       })
     } else {
@@ -83,14 +83,14 @@ export const setupWhatsAppInvalidFormatMock = async page => {
 export const setupWhatsAppInvalidLengthMock = async page => {
   if (!ENABLE_MOCKS) return
 
-  await page.route("**/anuncios", async route => {
-    if (route.request().method() === "POST") {
+  await page.route('**/anuncios', async route => {
+    if (route.request().method() === 'POST') {
       await route.fulfill({
         status: 400,
-        contentType: "application/json",
+        contentType: 'application/json',
         body: JSON.stringify({
           sucesso: false,
-          erro: "WhatsApp deve ter 10 ou 11 dígitos"
+          erro: 'WhatsApp deve ter 10 ou 11 dígitos'
         })
       })
     } else {
@@ -102,14 +102,14 @@ export const setupWhatsAppInvalidLengthMock = async page => {
 export const setupDescriptionTooShortMock = async page => {
   if (!ENABLE_MOCKS) return
 
-  await page.route("**/anuncios", async route => {
-    if (route.request().method() === "POST") {
+  await page.route('**/anuncios', async route => {
+    if (route.request().method() === 'POST') {
       await route.fulfill({
         status: 400,
-        contentType: "application/json",
+        contentType: 'application/json',
         body: JSON.stringify({
           sucesso: false,
-          erro: "Descrição deve ter pelo menos 30 caracteres"
+          erro: 'Descrição deve ter pelo menos 30 caracteres'
         })
       })
     } else {
@@ -121,14 +121,14 @@ export const setupDescriptionTooShortMock = async page => {
 export const setupPriceTooLowMock = async page => {
   if (!ENABLE_MOCKS) return
 
-  await page.route("**/anuncios", async route => {
-    if (route.request().method() === "POST") {
+  await page.route('**/anuncios', async route => {
+    if (route.request().method() === 'POST') {
       await route.fulfill({
         status: 400,
-        contentType: "application/json",
+        contentType: 'application/json',
         body: JSON.stringify({
           sucesso: false,
-          erro: "Preço mínimo é R$ 100"
+          erro: 'Preço mínimo é R$ 100'
         })
       })
     } else {
