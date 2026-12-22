@@ -6,6 +6,6 @@ export const myBike = {
   model: 'Cross Aro 20',
   price: 1800,
   year: 1994,
-  sellerName: 'Fernando Papito',
+  sellerName: 'Matheus Peyerl',
   whatsapp: '11930091001'
 }

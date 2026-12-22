@@ -41,3 +41,16 @@ export const setupAdCreationErrorMock = async page => {
     })
   })
 }
+export const setupAdRejectionMock = async (page, message) => {
+  await page.route('**/anuncios', async route => {
+    if (route.request().method() !== 'POST') {
+      return route.continue()
+    }
+
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ sucesso: false, erro: message })
+    })
+  })
+}

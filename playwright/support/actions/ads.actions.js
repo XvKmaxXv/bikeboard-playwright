@@ -47,12 +47,24 @@ export const bikeActions = page => {
     await expect(paragraph).toHaveText(message)
   }
 
+  const brandOthers = async message => {
+    await expect(page.getByPlaceholder('Digite o nome da marca')).toBeVisible()
+    await page.getByPlaceholder('Digite o nome da marca').fill(message)
+  }
+  const verifyMaskField = async (label, value) => {
+    const labelElement = page.getByLabel(label)
+    await expect(labelElement).toBeVisible()
+    await expect(labelElement).toHaveValue(value)
+  }
+
   return {
     gotoHomePage,
     clickAdvertiseLink,
     fillAdForm,
     submitAdForm,
     verifyAdCreated,
-    alertMessage
+    alertMessage,
+    brandOthers,
+    verifyMaskField
   }
 }
