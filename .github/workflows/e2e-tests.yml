@@ -1,39 +1,60 @@
-name: E2e Testes
+name: E2E Tests
+
 on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       browser:
-        description: 'Escolha o navegador de sua preferência para os testes (chrome,firefox,webkit)'
+        description: 'Navegador'
+        type: choice
         required: true
-        default: 'chromium'
-      base_url:
-        description: 'Escolha o ambiente de testes de sua preferencia (local, homolog, production)'
-        required: true
-        default: 'http://localhost:3000'
+        default: all
+        options: [all, chromium, firefox, webkit]
+
 jobs:
-  test:
-    timeout-minutes: 60
+  e2e-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BASE_URL: http://localhost:3000
+      BROWSER: ${{ inputs.browser || 'all' }}
+
     steps:
-    - name: Check Code
-      uses: actions/checkout@v6
+      - name: Baixar o código
+        uses: actions/checkout@v6
 
-    - name: Node Setup
-      uses: actions/setup-node@v6
-      with:
-        node-version: 22
-    
-    - name: Install dependencies
-      run: npm install
+      - name: Instalar Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: yarn
 
-    - name: Install Playwright Browsers
-      run: npx playwright install --with-deps ${{ github.event.inputs.browser }}
+      - name: Instalar dependências
+        run: yarn install --frozen-lockfile
 
-    - name: Run E2E tests
-      run: BASE_URL=${{ github.event.inputs.base_url }} npx playwright test --project=${{ github.event.inputs.browser }}
-    - uses: actions/upload-artifact@v5
-      if: ${{ !cancelled() }}
-      with:
-        name: playwright-report-${{ github.event.inputs.browser }}
-        path: playwright-report/
-        retention-days: 30
+      - name: Instalar os navegadores
+        run: |
+          if [ "$BROWSER" = "all" ]; then
+            yarn playwright install --with-deps
+          else
+            yarn playwright install --with-deps "$BROWSER"
+          fi
+
+      - name: Rodar os testes E2E
+        run: |
+          if [ "$BROWSER" = "all" ]; then
+            yarn playwright test
+          else
+            yarn playwright test --project="$BROWSER"
+          fi
+
+      - name: Publicar o relatório
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-report-${{ env.BROWSER }}
+          path: playwright-report/
+          retention-days: 14

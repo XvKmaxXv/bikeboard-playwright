@@ -1,4 +1,15 @@
-node_modules
-playwright-report
-test-results
+# Dependências
+node_modules/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Variáveis de ambiente
 .env
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
