@@ -84,20 +84,22 @@ test.describe('Cadastro de Anúncio', () => {
       await actions.alertMessage('Preço (R$) *', 'Preço mínimo é R$ 100')
     }
   )
+
   test(
-    'não deve cadastrar quando a descricao do titulo tem mais de oitenta caracteres',
+    'não deve cadastrar quando o título passa de 80 caracteres',
     { tag: '@CAD0007' },
     async ({ page }) => {
       await actions.fillAdForm({
         ...myBike,
-        title: 'Teste de bikes acima de oitenta caracteres para dar uma mensagem de erro 22/12/2026'
+        title: 'a'.repeat(81)
       })
       await actions.submitAdForm()
       await actions.alertMessage('Título do Anúncio *', 'Título deve ter no máximo 80 caracteres')
     }
   )
+
   test(
-    'não deve cadastrar quando a descricao do titulo tem caracteres especiais',
+    'não deve cadastrar quando o título tem caracteres especiais',
     { tag: '@CAD0008' },
     async ({ page }) => {
       await actions.fillAdForm({
@@ -108,14 +110,14 @@ test.describe('Cadastro de Anúncio', () => {
       await actions.alertMessage('Título do Anúncio *', 'Título contém caracteres inválidos')
     }
   )
+
   test(
-    'não deve cadastrar quando a descricao detalhada contem acima de 800 caracteres',
+    'não deve cadastrar quando a descrição passa de 800 caracteres',
     { tag: '@CAD0009' },
     async ({ page }) => {
       await actions.fillAdForm({
         ...myBike,
-        description:
-          'Lorem ipsum dolor sit amet. Hic alias unde sed incidunt quam qui aperiam laudantium? Aut quia exercitationem At magni quibusdam non modi iure. </p><p>Vel quia commodi a eaque ipsa qui galisum explicabo vel ducimus laudantium. Et architecto dolores ut quibusdam rerum et distinctio tempore qui Quis voluptas. Ut ullam eius sit fuga itaque cum tempora quibusdam est perferendis praesentium. Rem galisum voluptate ea quia architecto est quia omnis. </p><p>Et rerum officiis qui suscipit neque est necessitatibus mollitia qui minima sunt aut delectus nostrum aut pariatur Quis cum quia velit? Sit repellat dolore qui sequi reiciendis et quis odit et voluptatibus debitis non aliquid rerum. Ex aperiam enim non placeat aperiam id magni suscipit non dolore ipsam et soluta laborum est atque delectus  est atque delectus.'
+        description: 'a'.repeat(801)
       })
       await actions.submitAdForm()
       await actions.alertMessage(
@@ -124,8 +126,9 @@ test.describe('Cadastro de Anúncio', () => {
       )
     }
   )
+
   test(
-    'não deve cadastrar quando o preço for acima de 100 mil',
+    'não deve cadastrar quando o preço passa de R$ 100 mil',
     { tag: '@CAD0010' },
     async ({ page }) => {
       await actions.fillAdForm({
@@ -136,8 +139,9 @@ test.describe('Cadastro de Anúncio', () => {
       await actions.alertMessage('Preço (R$) *', 'Preço máximo é R$ 100.000')
     }
   )
+
   test(
-    'não deve cadastrar quando o ano de fabricação é menor que 1980',
+    'não deve cadastrar quando o ano é anterior a 1980',
     { tag: '@CAD0011' },
     async ({ page }) => {
       await actions.fillAdForm({
@@ -148,8 +152,9 @@ test.describe('Cadastro de Anúncio', () => {
       await actions.alertMessage('Ano de Fabricação *', 'Ano mínimo é 1980')
     }
   )
+
   test(
-    'não deve cadastrar quando o ano de fabricação é dois ano maior que o atual',
+    'não deve cadastrar quando o ano é posterior ao ano que vem',
     { tag: '@CAD0012' },
     async ({ page }) => {
       const currentYear = new Date().getFullYear()
@@ -163,20 +168,18 @@ test.describe('Cadastro de Anúncio', () => {
       await actions.alertMessage('Ano de Fabricação *', `Ano máximo é ${maxYear}`)
     }
   )
+
+  test('não deve cadastrar quando o nome tem números', { tag: '@CAD0013' }, async ({ page }) => {
+    await actions.fillAdForm({
+      ...myBike,
+      sellerName: 'Matheus Peyerl 666'
+    })
+    await actions.submitAdForm()
+    await actions.alertMessage('Seu Nome *', 'Nome deve conter apenas letras')
+  })
+
   test(
-    'não deve cadastrar quando o seu nome tiver algum numero cadastrado',
-    { tag: '@CAD0013' },
-    async ({ page }) => {
-      await actions.fillAdForm({
-        ...myBike,
-        sellerName: 'Matheus Peyerl 666'
-      })
-      await actions.submitAdForm()
-      await actions.alertMessage('Seu Nome *', 'Nome deve conter apenas letras')
-    }
-  )
-  test(
-    'deve cadastrar quando informado o campo de texto com a marca Outra for escolhida',
+    'deve cadastrar com uma marca fora da lista ("Outra")',
     { tag: '@CAD0014' },
     async ({ page }) => {
       await setupAdCreationMock(page, myBike)
@@ -185,10 +188,16 @@ test.describe('Cadastro de Anúncio', () => {
         brand: 'Outra'
       })
       await actions.brandOthers('MatheusBike')
+      const requestPromise = page.waitForRequest(
+        req => req.url().endsWith('/anuncios') && req.method() === 'POST'
+      )
       await actions.submitAdForm()
+      const body = (await requestPromise).postDataJSON()
+      expect(body.marca).toBe('MatheusBike')
       await actions.verifyAdCreated()
     }
   )
+
   test(
     'deve enviar o ano como número e o WhatsApp só com dígitos',
     { tag: '@CAD0015' },
@@ -206,27 +215,33 @@ test.describe('Cadastro de Anúncio', () => {
       await actions.verifyAdCreated()
     }
   )
+
   test(
-    'deve enviar as náscaras de valor e whatsapp enquanto digita',
+    'deve formatar o preço e o WhatsApp enquanto o usuário digita',
     { tag: '@CAD0016' },
     async ({ page }) => {
       await actions.fillAdForm(myBike)
-      await actions.submitAdForm()
       await actions.verifyMaskField('Preço (R$) *', '1.800')
       await actions.verifyMaskField('WhatsApp *', '(11) 93009-1001')
     }
   )
-  test('deve trazer um falha de API', { tag: '@CAD0017' }, async ({ page }) => {
-    await setupAdCreationErrorMock(page)
-    await actions.fillAdForm(myBike)
-    await actions.submitAdForm()
-    await expect(page.getByText('Erro interno do servidor')).toBeVisible()
-    await expect(page.getByText('Tente novamente em alguns minutos')).toBeVisible()
-    await expect(page).toHaveURL(/\/cadastrar/)
-    await expect(page.getByRole('button', { name: 'Publicar Anúncio' })).toBeEnabled()
-  })
+
   test(
-    'deve mostrar a ,emsage, da API quando ela recusa o anuncio',
+    'deve avisar quando a API falha ao criar o anúncio',
+    { tag: '@CAD0017' },
+    async ({ page }) => {
+      await setupAdCreationErrorMock(page)
+      await actions.fillAdForm(myBike)
+      await actions.submitAdForm()
+      await expect(page.getByText('Erro interno do servidor')).toBeVisible()
+      await expect(page.getByText('Tente novamente em alguns minutos')).toBeVisible()
+      await expect(page).toHaveURL(/\/cadastrar/)
+      await expect(page.getByRole('button', { name: 'Publicar Anúncio' })).toBeEnabled()
+    }
+  )
+
+  test(
+    'deve mostrar a mensagem da API quando ela recusa o anúncio',
     { tag: '@CAD0018' },
     async ({ page }) => {
       await setupAdRejectionMock(page, 'Já existe um anúncio com este título')
