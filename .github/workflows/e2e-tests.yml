@@ -35,6 +35,9 @@ jobs:
       - name: Instalar dependências
         run: yarn install --frozen-lockfile
 
+      - name: Conferir a formatação
+        run: yarn format:check
+
       - name: Instalar os navegadores
         run: |
           if [ "$BROWSER" = "all" ]; then
