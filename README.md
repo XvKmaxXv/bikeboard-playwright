@@ -3,6 +3,7 @@
 ![E2E Tests](https://github.com/XvKmaxXv/bikeboard-playwright/actions/workflows/e2e-tests.yml/badge.svg?branch=main)
 ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![Prettier](https://img.shields.io/badge/Prettier-F7B93E?style=flat-square&logo=prettier&logoColor=black)
 
 Automação de **testes E2E** com Playwright para o BikeBoard, uma plataforma de classificados para compra e venda de bicicletas.
 
@@ -25,16 +26,21 @@ Automação de **testes E2E** com Playwright para o BikeBoard, uma plataforma de
 | --- | --- |
 | Playwright | Testes E2E em Chromium, Firefox e WebKit |
 | JavaScript | Linguagem dos testes |
+| Prettier | Formatação do código, conferida no CI |
 | serve | Servidor estático da aplicação |
 | dotenv | Configuração por variáveis de ambiente |
 
 ## Cenários cobertos
 
-**6 testes E2E** do cadastro de anúncio, cada um executado nos 3 navegadores. A aplicação não tem back-end, então as respostas da API são simuladas com `page.route`.
+**23 testes E2E**, cada um executado nos 3 navegadores. A aplicação não tem back-end, então as respostas da API são simuladas com `page.route`.
 
-| Funcionalidade | Cenários |
-| --- | --- |
-| Cadastro de anúncio | Cadastro com sucesso · todos os campos obrigatórios vazios · WhatsApp com formato inválido · WhatsApp com menos de 10 dígitos · descrição com menos de 30 caracteres · preço abaixo de R$ 100 |
+| Funcionalidade | Testes | Cenários |
+| --- | --- | --- |
+| Cadastro de anúncio | 18 | Cadastro com sucesso · campos obrigatórios · limites de título, descrição, preço e ano · formato do nome e do WhatsApp · marca "Outra" · máscaras · dados enviados para a API · falha e recusa da API |
+| Listagem de anúncios | 2 | Anúncios aprovados · lista vazia |
+| Página não encontrada | 3 | Página 404 · voltar ao início · ir para os anúncios |
+
+Cada teste tem um ID como tag (`@CAD0001`, `@BRD0001`, `@PNF0001`…), o mesmo nas versões em Cypress e Robot Framework.
 
 ## Estrutura do projeto
 
@@ -42,14 +48,18 @@ Automação de **testes E2E** com Playwright para o BikeBoard, uma plataforma de
 bikeboard-playwright/
 ├── playwright/
 │   ├── e2e/
-│   │   └── ads.spec.js    # Cadastro de anúncio
+│   │   ├── ads.spec.js        # Cadastro de anúncio
+│   │   ├── board.spec.js      # Listagem de anúncios
+│   │   └── not-found.spec.js  # Página 404
 │   └── support/
-│       ├── actions/       # Ações da página (abrir, preencher, enviar)
-│       ├── fixtures/      # Massa de dados
-│       └── mocks/         # Respostas simuladas da API
-├── src/                   # Build da aplicação (vem do curso)
-├── .github/workflows/     # Pipeline de CI
+│       ├── actions/           # Ações da página (abrir, preencher, enviar, conferir)
+│       ├── fixtures/          # Massa de dados
+│       └── mocks/             # Respostas simuladas da API (cadastro e listagem)
+├── src/                       # Build da aplicação (vem do curso)
+├── .github/workflows/         # Pipeline de CI
+├── .vscode/settings.json      # Prettier como formatador no VS Code
 ├── .env.example
+├── .prettierrc.json
 └── playwright.config.js
 ```
 
@@ -81,8 +91,24 @@ yarn test
 # Só um navegador
 yarn playwright test --project=chromium
 
+# Só um cenário, pelo ID
+yarn playwright test --grep @CAD0015
+
+# Modo visual, para acompanhar cada passo
+yarn playwright test --ui
+
 # Abrir o relatório HTML
 yarn report
+```
+
+### Formatação
+
+```bash
+# Formata todos os arquivos
+yarn format
+
+# Só confere, sem alterar (o mesmo que o CI roda)
+yarn format:check
 ```
 
 ### Variáveis de ambiente
@@ -93,20 +119,50 @@ yarn report
 
 ## CI/CD
 
-Os testes rodam no **GitHub Actions** a cada push e pull request na `main`, nos 3 navegadores. Pela aba **Actions** também dá para rodar manualmente e escolher um navegador. O relatório HTML fica disponível como artefato de cada execução.
+Os testes rodam no **GitHub Actions** a cada push e pull request na `main`, nos 3 navegadores. Antes dos testes, o pipeline confere a formatação com o Prettier: se algum arquivo estiver fora do padrão, o job falha. Pela aba **Actions** também dá para rodar manualmente e escolher um navegador. O relatório HTML fica disponível como artefato de cada execução.
 
 ## Boas práticas aplicadas
 
-- **Camada de ações** (`support/actions/`): os testes chamam `fillAdForm()` e `submitAdForm()` em vez de repetir locators
+- **Camada de ações** (`support/actions/`): os testes chamam `fillAdForm()`, `submitAdForm()` e `alertMessage()` em vez de repetir locators
 - **Locators por papel e rótulo** (`getByRole`, `getByLabel`), como o usuário enxerga a página
-- **Mock da API** com `page.route`, já que a aplicação não tem back-end
+- **Mock da API** com `page.route`, já que a aplicação não tem back-end, simulando sucesso, recusa e falha
+- **Conferência da requisição** com `waitForRequest`, além do que aparece na tela
 - **Massa de dados centralizada** em `fixtures/`, com variações por cenário (`{ ...myBike, price: 99 }`)
+- **Datas calculadas no teste** (`new Date().getFullYear()`), para o teste do ano máximo continuar certo nos próximos anos
+- **IDs como tag**, para rodar um cenário pelo ID sem mudar o título
 - **Execução em 3 navegadores** com projetos do Playwright
+- **Prettier** com conferência no CI
 - URL da aplicação fora do código, em variável de ambiente
 
 ## Além do curso
 
-_Em construção._
+O curso cobre 6 cenários do cadastro. Por conta própria, acrescentei:
+
+- **17 cenários autorais**, com o resultado esperado tirado do comportamento de cada rota da aplicação
+- **IDs por cenário** (`CAD0001`, `BRD0001`, `PNF0001`…), iguais nas versões em Playwright, Cypress e Robot Framework, usados como tag para rodar um teste pelo ID
+- **Testes da listagem de anúncios e da página 404**, que o curso não cobre
+- **Conferência dos dados enviados para a API**, além do que aparece na tela
+- **Prettier** com conferência da formatação no CI
+
+| ID | Cenário |
+| --- | --- |
+| CAD0007 | não deve cadastrar quando o título passa de 80 caracteres |
+| CAD0008 | não deve cadastrar quando o título tem caracteres especiais |
+| CAD0009 | não deve cadastrar quando a descrição passa de 800 caracteres |
+| CAD0010 | não deve cadastrar quando o preço passa de R$ 100 mil |
+| CAD0011 | não deve cadastrar quando o ano é anterior a 1980 |
+| CAD0012 | não deve cadastrar quando o ano é posterior ao ano que vem |
+| CAD0013 | não deve cadastrar quando o nome tem números |
+| CAD0014 | deve cadastrar com uma marca fora da lista ("Outra") |
+| CAD0015 | deve enviar o ano como número e o WhatsApp só com dígitos |
+| CAD0016 | deve formatar o preço e o WhatsApp enquanto o usuário digita |
+| CAD0017 | deve avisar quando a API falha ao criar o anúncio |
+| CAD0018 | deve mostrar a mensagem da API quando ela recusa o anúncio |
+| BRD0001 | deve listar os anúncios aprovados |
+| BRD0002 | deve mostrar o estado vazio quando não há anúncios |
+| PNF0001 | deve mostrar a página 404 em uma rota inexistente |
+| PNF0002 | deve voltar ao início a partir da página 404 |
+| PNF0003 | deve ir para os anúncios a partir da página 404 |
 
 ## Outras versões
 
