@@ -166,7 +166,26 @@ O curso cobre 6 cenários do cadastro. Por conta própria, acrescentei:
 
 ## Outras versões
 
-_Em construção._
+A mesma aplicação, com os mesmos 23 testes e os mesmos IDs, automatizada com três ferramentas:
+
+| | [Playwright](https://github.com/XvKmaxXv/bikeboard-playwright) | [Cypress](https://github.com/XvKmaxXv/bikeboard-cypress) | [Robot Framework](https://github.com/XvKmaxXv/bikeboard-robot) |
+| --- | --- | --- | --- |
+| Linguagem dos testes | JavaScript | JavaScript | Keywords (mocks em JavaScript) |
+| Navegadores a cada push | Chromium, Firefox e WebKit | Chrome | Chromium |
+| Outros navegadores | — | Firefox e Edge, na execução manual | Firefox e WebKit, na execução manual |
+| Mock da API | `page.route` | `cy.intercept` | `page.route` via extensão JavaScript |
+| Reaproveitamento | Funções de ação | Comandos customizados | Keywords em `.resource` |
+| Subir a aplicação | `webServer` no config | `start-server-and-test` | Passo no workflow (`wait-on`) |
+| Conferir a requisição | `waitForRequest` | `cy.wait('@alias')` | `Promise To` + `Wait For Request` |
+| Texto exato | `{ exact: true }` | regex `/^…$/` | `text="…"` |
+| Rodar um ID | `--grep @CAD0015` | `--expose grepTags=@CAD0015` (plugin `@cypress/grep`) | `--include CAD0015` |
+| Linhas de código de teste | 492 | 337 | 455 |
+
+### O que a comparação mostrou
+
+- **Cypress** precisou de menos código para os mesmos cenários, porque o `cy.intercept` guarda a requisição pelo nome do mock e dispensa preparar a captura antes da ação.
+- **Playwright** foi o único a rodar os 3 navegadores a cada push sem configuração extra, e o único que sobe a aplicação sozinho pelo próprio config.
+- **Robot Framework** usa o Playwright por baixo, mas pede uma extensão em JavaScript para os mocks, e a lista de marcas precisou ser escolhida pelo clique na lista visível: a lista escondida some quando a opção "Outra" é escolhida e trava o `Select Options By`.
 
 ---
 
