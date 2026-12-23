@@ -18,12 +18,12 @@
   "author": "Matheus Peyerl",
   "license": "MIT",
   "dependencies": {
-    "prettier": "^3.10.3",
     "serve": "^14.2.5"
   },
   "devDependencies": {
     "@playwright/test": "^1.55.1",
     "@types/node": "^24.6.2",
-    "dotenv": "^18.0.10"
+    "dotenv": "^18.0.10",
+    "prettier": "^3.10.3"
   }
 }
