@@ -7,7 +7,7 @@
 
 Automação de **testes E2E** com Playwright para o BikeBoard, uma plataforma de classificados para compra e venda de bicicletas.
 
-> Projeto de estudo desenvolvido no curso **[One Click Testing](https://www.udemy.com/course/one-click-testing)** (Udemy). A aplicação testada e a base do projeto vêm do curso; a automação foi feita por mim. A mesma aplicação também está automatizada com Cypress e Robot Framework (ver [Outras versões](#outras-versões)).
+> Projeto de estudo desenvolvido no curso **[One Click Testing](https://www.udemy.com/course/one-click-testing)** , do **Fernando Papito** (Udemy). A aplicação testada e a base do projeto vêm do curso; a automação foi feita por mim. A mesma aplicação também está automatizada com Cypress e Robot Framework (ver [Outras versões](#outras-versões)).
 
 ## Sumário
 

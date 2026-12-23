@@ -15,7 +15,10 @@
     "reactjs",
     "bike"
   ],
-  "author": "Matheus Peyerl",
+  "author": "Fernando Papito",
+  "contributors": [
+    "Matheus Peyerl (automação dos testes)"
+  ],
   "license": "MIT",
   "dependencies": {
     "serve": "^14.2.5"
