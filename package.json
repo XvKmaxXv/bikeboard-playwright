@@ -6,7 +6,9 @@
   "scripts": {
     "start": "serve -s src",
     "test": "playwright test",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "keywords": [
     "playwright",
@@ -21,6 +23,7 @@
   "devDependencies": {
     "@playwright/test": "^1.55.1",
     "@types/node": "^24.6.2",
-    "dotenv": "^18.0.10"
+    "dotenv": "^18.0.10",
+    "prettier": "^3.10.3"
   }
 }
